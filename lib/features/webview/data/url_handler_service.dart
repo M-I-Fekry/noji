@@ -52,7 +52,9 @@ abstract final class UrlHandlerService {
     final String host = uri?.host.toLowerCase() ?? '';
     if (!action.isForMainFrame && !_isExternalComms(scheme, host)) {
       if (!isInternalHost(host)) {
-        OfflineErrorPolicy.logDebug('shouldOverrideUrlLoading subframe ALLOW url=$url');
+        OfflineErrorPolicy.logDebug(
+          'shouldOverrideUrlLoading subframe ALLOW url=$url',
+        );
       }
       return NavigationActionPolicy.ALLOW;
     }

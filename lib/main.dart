@@ -13,7 +13,7 @@ import 'features/webview/data/webview_timing.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  OneSignalService.init();
+  unawaited(OneSignalService.init());
   WebviewTiming.init();
   await CacheHelper.init();
   unawaited(WebviewPrewarmer.prewarm());

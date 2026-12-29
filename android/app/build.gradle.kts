@@ -63,3 +63,7 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    implementation("com.onesignal:core:5.11.0")
+}

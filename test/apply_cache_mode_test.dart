@@ -52,20 +52,22 @@ void main() {
       expect(s.applicationNameForUserAgent, isNull);
     });
 
-    test('preserves Android tablet null userAgent on cacheMode update',
-        () async {
-      usePlatform(TargetPlatform.android);
-      final _StubController ctrl = _StubController();
-      await WebviewSettings.applyCacheMode(
-        ctrl,
-        CacheMode.LOAD_DEFAULT,
-        isTablet: true,
-      );
-      final InAppWebViewSettings s = ctrl.lastSettings!;
-      expect(s.cacheMode, CacheMode.LOAD_DEFAULT);
-      expect(s.userAgent, isNull);
-      expect(s.useShouldOverrideUrlLoading, isTrue);
-      expect(s.applicationNameForUserAgent, isNull);
-    });
+    test(
+      'preserves Android tablet null userAgent on cacheMode update',
+      () async {
+        usePlatform(TargetPlatform.android);
+        final _StubController ctrl = _StubController();
+        await WebviewSettings.applyCacheMode(
+          ctrl,
+          CacheMode.LOAD_DEFAULT,
+          isTablet: true,
+        );
+        final InAppWebViewSettings s = ctrl.lastSettings!;
+        expect(s.cacheMode, CacheMode.LOAD_DEFAULT);
+        expect(s.userAgent, isNull);
+        expect(s.useShouldOverrideUrlLoading, isTrue);
+        expect(s.applicationNameForUserAgent, isNull);
+      },
+    );
   });
 }

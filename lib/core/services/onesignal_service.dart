@@ -6,22 +6,48 @@ import 'package:onesignal_flutter/onesignal_flutter.dart';
 abstract final class OneSignalService {
   static String? _pendingUrl;
   static void Function(String url)? _urlHandler;
-  static bool _initialized = false;
+  static Future<void>? _initFuture;
+  static bool _listenersRegistered = false;
+  static bool _permissionRequested = false;
 
-  static void init() {
-    if (_initialized) return;
-    _initialized = true;
+  static Future<void> init() async {
+    final Future<void> future = _initFuture ??= _performInit();
+    await future;
+  }
 
-    OneSignal.initialize(AppConstants.oneSignalAppId);
-    if (kDebugMode) {
-      OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
+  static Future<void> _performInit() async {
+    try {
+      if (kDebugMode) {
+        await OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
+      }
+
+      await OneSignal.initialize(AppConstants.oneSignalAppId);
+
+      if (!_listenersRegistered) {
+        _listenersRegistered = true;
+        OneSignal.Notifications.addForegroundWillDisplayListener(
+          _handleForegroundWillDisplay,
+        );
+        OneSignal.Notifications.addClickListener(_handleClick);
+      }
+
+      if (!_permissionRequested) {
+        _permissionRequested = true;
+        await OneSignal.Notifications.requestPermission(true);
+      }
+    } catch (_) {
+      if (!_listenersRegistered) {
+        _initFuture = null;
+      }
+      rethrow;
     }
+  }
 
-    OneSignal.Notifications.addForegroundWillDisplayListener((event) {
-      event.notification.display();
-    });
-
-    OneSignal.Notifications.addClickListener(_handleClick);
+  static void _handleForegroundWillDisplay(
+    OSNotificationWillDisplayEvent event,
+  ) {
+    event.preventDefault();
+    event.notification.display();
   }
 
   static void _handleClick(OSNotificationClickEvent event) {
@@ -81,6 +107,7 @@ abstract final class OneSignalService {
   static bool get hasPermission => OneSignal.Notifications.permission;
 
   static Future<bool> requestPermission() async {
+    await init();
     return OneSignal.Notifications.requestPermission(true);
   }
 }
